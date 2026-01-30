@@ -1,0 +1,34 @@
+spring:
+  main:
+    banner-mode: "off"         # [필수] 배너 끄기
+    web-application-type: none # [필수] 톰캣 끄고 MCP 모드로 실행
+
+  ai:
+    mcp:
+      server:
+        stdio:
+          enabled: true       # [필수] 다시 true로 변경
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/mcp?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: 1234
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update         # 데이터 유지
+    show-sql: false           # [필수] SQL 로그가 클로드 연결을 방해하므로 false
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    root: off
+    org.hibernate: off
+    com.zaxxer.hikari: off
+    org.springframework: off
+
+swagger:
+  import-url: https://intelligence.nuua.travel/search/openapi.json

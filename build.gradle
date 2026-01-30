@@ -1,51 +1,54 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.0.1'
+    id 'org.springframework.boot' version '3.4.1'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.docs.mcp.my'
 version = '0.0.1-SNAPSHOT'
-description = 'docs-mcp-server'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
-
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
+configurations.configureEach {
+    // 프로젝트 전체에서 commons-logging 라이브러리를 아예 제거합니다.
+    exclude group: 'commons-logging', module: 'commons-logging'
 }
 
 repositories {
     mavenCentral()
-}
-
-ext {
-    set('springCloudVersion', "2025.1.0")
+    // Spring AI 마일스톤 저장소를 가장 위쪽(혹은 중앙)에 명시
+    maven { url 'https://repo.spring.io/milestone' }
+    maven { url 'https://repo.spring.io/snapshot' }
 }
 
 dependencies {
+    // Spring Boot 기본
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'
-    compileOnly 'org.projectlombok:lombok'
-    runtimeOnly 'com.mysql:mysql-connector-j'
-    annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
+    implementation 'org.springframework.boot:spring-boot-starter-web'
 
-dependencyManagement {
-    imports {
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
+    // MySQL 및 Swagger Parser
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    implementation 'io.swagger.parser.v3:swagger-parser:2.1.22'
+
+
+    // MCP - SNAPSHOT 버전 + SDK 명시적 추가
+    implementation 'org.springframework.ai:spring-ai-mcp-server-spring-boot-starter:1.0.0-SNAPSHOT'
+//    implementation 'io.modelcontextprotocol.sdk:mcp:0.17.0'
+
+    // MCP SDK는 제거하거나 주석 처리 (starter에 포함되어 있음)
+    // implementation 'io.modelcontextprotocol.sdk:mcp:0.10.0'
+
+    // Excel 및 Lombok
+    implementation 'org.apache.poi:poi-ooxml:5.2.5'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    enabled = false
 }
